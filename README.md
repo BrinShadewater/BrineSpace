@@ -7,8 +7,9 @@ modular placement, interdependent production and discovered room synergies.
 > “The station is quiet. That does not mean it is empty.”
 
 **[Play BrineSpace on itch.io](https://brinshadewater.itch.io/brinespace).** The
-Windows 0.4.0 RC1 preview and Mac 0.3.0 alpha are available there; iPad is in
-testing. The downloads are playable builds, separate from this repository.
+Windows and macOS 0.4.0 RC1 previews are available there. The Windows build is signed, and the macOS build is signed and notarized. The iPad build is in testing.
+For setup and tested hardware, see the [BrineSpace install guide and platform notes](https://shadewaterlabs.com/projects/brinespace#brine-download-heading).
+The downloads are playable builds, separate from this repository.
 
 ## What this repository contains
 
