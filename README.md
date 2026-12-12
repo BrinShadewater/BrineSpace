@@ -7,9 +7,13 @@ world. Draft room cards, rotate the blueprints and connect the modules. Somewher
 between the oxygen shortage and the next flood, you'll have to decide whether
 you can afford to keep the lights on outside.
 
+**[Play on itch.io](https://brinshadewater.itch.io/brinespace)** · **[Explore the code](#how-the-airlock-works)** · [See a room in all four rotations](https://shadewaterlabs.com/projects/brinespace/asset-pipeline)
+
+This GitHub snapshot predates the current Windows build and leaves out the game media. Download a build to play.
+
 ## Play BrineSpace
 
-**[Download free on itch.io](https://brinshadewater.itch.io/brinespace)** ·
+Free on Windows and macOS ·
 [Install and save guide](https://shadewaterlabs.com/projects/brinespace#brine-download-heading) ·
 [Gameplay trailer from an earlier build](https://www.youtube.com/watch?v=Qotx5wmJt7M)
 
@@ -46,6 +50,23 @@ crew and companions for the next loop. BRINE has opinions. You have the budget.
 BrineSpace is a Godot 4.7 roguelite still in development. Large stations can
 slow down, particularly at higher simulation speeds.
 
+## How the airlock works
+
+You can lose power halfway through opening a hatch. The ocean is very patient.
+
+Follow one trip out of the station in [`airlock_cycle.gd`](scripts/airlock_cycle.gd).
+The inner door seals, the chamber floods, pressure equalises and the outer
+hatch opens. Both doors get their positions from the same phase in `pose()`.
+There’s no phase in which both doors can be open.
+
+Now follow [`exercise_cycle()` in the airlock test](tests/test_airlock.gd).
+It blocks the exit, tries to reverse the cycle mid-trip and cuts power.
+The chamber must hold its position until power returns. The test then
+checks the doors, water level and pressure on the way out and back.
+
+For the art side, [rotate the Desalination Unit](https://shadewaterlabs.com/projects/brinespace/asset-pipeline).
+Three doors, four orientations, twelve chances to put a pipe in somebody’s way.
+
 ## About this repository
 
 **This is a code and documentation snapshot. A fresh clone cannot run or
@@ -54,8 +75,6 @@ export the game.** The playable builds are on [itch.io](https://brinshadewater.i
 The snapshot contains GDScript, scenes, configuration, text data, tools, tests
 and development notes. The matching artwork, animation frames, audio, video,
 fonts, binary resources and release packages stay outside the repository.
-[See how the Desalination Unit was built](https://shadewaterlabs.com/projects/brinespace/asset-pipeline)
-for an example of how the art fits the room geometry.
 
 The original snapshot came from `main` at
 `bcf9834a0ed62df3b1417b4a87ba68b035791c8f` on November 7, 2026.
