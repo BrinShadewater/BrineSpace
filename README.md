@@ -7,7 +7,7 @@ world. Draft room cards, rotate the blueprints and connect the modules. Somewher
 between the oxygen shortage and the next flood, you'll have to decide whether
 you can afford to keep the lights on outside.
 
-**[Play on itch.io](https://brinshadewater.itch.io/brinespace)** · **[Explore the code](#how-the-airlock-works)** · [See a room in all four rotations](https://shadewaterlabs.com/projects/brinespace/asset-pipeline)
+**[Play on itch.io](https://brinshadewater.itch.io/brinespace)** · **[Read the Dev Log](CHANGELOG.md)** · **[Explore the code](#how-the-airlock-works)** · [See a room in all four rotations](https://shadewaterlabs.com/projects/brinespace/asset-pipeline)
 
 This GitHub snapshot predates the current Windows build and leaves out the game media. Download a build to play.
 
