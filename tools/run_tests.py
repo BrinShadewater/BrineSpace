@@ -45,6 +45,7 @@ import datetime
 import json
 import re
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -52,9 +53,6 @@ from pathlib import Path
 from run_release_benchmark import isolated_environment
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_GODOT = {
-    "win32": "C:/Users/Alex/Desktop/Projects/Godot_v4.7.2/Godot_v4.7.2-stable_win64.exe",
-}
 PASS_LINE = re.compile(r"\bPASS\b|failures=0|:\s*0 failures\b")
 FAIL_LINE = re.compile(r"\bFAIL\b|SCRIPT ERROR|failures=[1-9]|:\s*[1-9]\d* failures")
 KILL_NOISE = re.compile(
@@ -184,9 +182,17 @@ def classify_result(code: int, output: str, timed_out: bool) -> tuple[str, str]:
     return f"FAIL({code})", detail[:240]
 
 
+def resolve_engine(explicit):
+    """An invalid override must not silently run another engine version."""
+    configured = explicit if explicit is not None else os.environ.get("BRINE_GODOT")
+    if configured or explicit is not None:
+        return shutil.which(configured)
+    return shutil.which("godot") or shutil.which("godot4")
+
+
 def run(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--godot", default=DEFAULT_GODOT.get(sys.platform, "godot"))
+    parser.add_argument("--godot", help="engine executable (default: BRINE_GODOT, then godot or godot4 on PATH)")
     parser.add_argument("--timeout", type=int, default=120, help="seconds per test")
     parser.add_argument("--subsystem", help="group from tests/index.json")
     parser.add_argument("--only", help="comma-separated test names (stem)")
@@ -230,6 +236,13 @@ def run(argv=None) -> int:
         print("LANES:", ", ".join(f"{k}={v}" for k, v in sorted(counts.items())))
         return 0
 
+    if any(lane == lane_wanted for _, lane, _ in plan):
+        engine = resolve_engine(args.godot)
+        if not engine:
+            print("Godot executable unavailable. Check --godot or BRINE_GODOT, or put godot or godot4 on PATH. "
+                  "Use --list for source-only discovery.", file=sys.stderr)
+            return 2
+
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     out_dir = ROOT / "output" / "test-runs" / f"{stamp}-{lane_wanted}"
     (out_dir / "logs").mkdir(parents=True, exist_ok=True)
@@ -243,7 +256,7 @@ def run(argv=None) -> int:
         elif lane != lane_wanted:
             verdict, detail, duration = f"SKIP-{lane.upper()}", reason, 0.0
         else:
-            cmd = [args.godot, "--path", str(ROOT), "-s", f"res://tests/{t.name}"]
+            cmd = [engine, "--path", str(ROOT), "-s", f"res://tests/{t.name}"]
             if not args.native:
                 cmd.insert(1, "--headless")
             elif args.screen is not None:
