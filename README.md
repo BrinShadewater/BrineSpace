@@ -92,5 +92,17 @@ a complete local copy with matching assets. GitHub CI runs
 tracked files for media and binary content. It does not build or test the game.
 Keep generated media and player saves out of commits.
 
+You can follow the airlock example in a fresh clone without installing Godot.
+
+```sh
+python -B tools/run_tests.py --list --only test_airlock
+```
+
+Look for `test_airlock` and `headless=1`. This lists the test without starting
+the station. CI also checks engine discovery and save isolation with a fake
+launcher. In a complete project, pass `--godot` with the executable path or set
+`BRINE_GODOT`. The flag wins. With neither set, the runner looks for `godot`
+then `godot4` on PATH. A missing override stops the run so you can correct it.
+
 All rights reserved. See [NOTICE.md](NOTICE.md) for rights and reuse terms.
 Third-party components retain their own licences.

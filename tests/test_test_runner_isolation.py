@@ -5,6 +5,37 @@ from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 import run_tests as runner
 
+
+class EngineDiscovery(unittest.TestCase):
+    def test_invalid_override_never_falls_through(self):
+        with patch.dict(os.environ, {"BRINE_GODOT": sys.executable}):
+            self.assertIsNone(runner.resolve_engine("missing-brine-executable-123"))
+
+    def test_explicit_then_environment_then_path(self):
+        for flag, env, candidates in [
+            ("cli path", "configured", ["cli path"]),
+            (None, "configured", ["configured"]),
+            (None, "", ["godot", "godot4"]),
+        ]:
+            with self.subTest(candidates=candidates), patch.dict(os.environ, {"BRINE_GODOT": env}):
+                with patch("shutil.which", side_effect=lambda name: "/found" if name == candidates[-1] else None) as lookup:
+                    self.assertEqual(runner.resolve_engine(flag), "/found")
+                    self.assertEqual([call.args[0] for call in lookup.call_args_list], candidates)
+
+    def test_discovery_works_without_engine_and_missing_engine_does_not_launch(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "tests").mkdir()
+            (root / "tests/test_probe.gd").write_text("extends SceneTree\n")
+            with patch.object(runner, "ROOT", root), patch.object(runner, "run_process") as launch, \
+                    patch("shutil.which", return_value=None), contextlib.redirect_stdout(io.StringIO()), \
+                    contextlib.redirect_stderr(io.StringIO()) as errors:
+                self.assertEqual(runner.run(["--list", "--only", "test_probe"]), 0)
+                self.assertEqual(runner.run(["--only", "test_probe"]), 2)
+                self.assertIn("--godot", errors.getvalue())
+                self.assertFalse((root / "output").exists())
+                launch.assert_not_called()
+
 class Isolation(unittest.TestCase):
     def fixture(self,folder):
         root=Path(folder);(root/'tests').mkdir();(root/'tests/test_probe.gd').write_text('extends SceneTree\n')
@@ -13,7 +44,7 @@ class Isolation(unittest.TestCase):
         def fake(cmd,log,timeout,**kwargs):
             seen.append(kwargs['env']);return 0,'PASS',False,False
         with patch.object(runner,'ROOT',root),patch.object(runner,'run_process',fake),contextlib.redirect_stdout(io.StringIO()):
-            return runner.run(['--only','test_probe','--godot','never-launched'])
+            return runner.run(['--only','test_probe','--godot',sys.executable])
     @unittest.skipUnless(sys.platform=='win32','Windows APPDATA contract')
     def test_default_never_launches_against_real_profile(self):
         with tempfile.TemporaryDirectory() as folder:
